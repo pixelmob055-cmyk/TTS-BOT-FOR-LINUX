@@ -191,6 +191,10 @@ The 21 modes:
 - **Echo in games** — your real mic is looped into All Mic, so it can hear
   your speakers. Headphones fix it.
 
+## Thanks
+
+Trying this project out? There's a note for you: [THANKS.md](THANKS.md).
+
 ## License
 
 MIT — see `LICENSE`. Do whatever you want with it; just keep the copyright
