@@ -1,0 +1,189 @@
+# Voice Changer Rack
+
+A typed-text voice changer for Linux. Type a line, pick a voice, and it speaks
+into a **virtual microphone** that Discord, Roblox (Sober), and other apps can
+select as their input — or through your speakers, if you prefer.
+
+Built with `espeak-ng` (the voice), `sox` (the effects), and PipeWire (the
+virtual microphones). Everything is plain fish shell scripts — no compiled
+code, nothing hidden.
+
+## The pieces
+
+| File | What it is |
+|---|---|
+| `modes.fish` | The main rack: 21 voice modes, aimable at any mic/sink |
+| `robot.fish` | The plain robot voice into the virtual mic (the original, simple version) |
+| `rasp.fish` | The "Gabriel" analog-horror voice, played through speakers or saved to a file |
+| `gabriel` | A custom espeak-ng voice variant used by the horror modes |
+| `robot-mic.service` | A systemd user service that rebuilds the virtual mics at every login |
+
+## How it works
+
+```
+text ──> espeak-ng ──> .wav ──> sox effects ──> pw-play ──> a sink ──> a "microphone"
+```
+
+A microphone in PipeWire/PulseAudio is a *source*, and you can't play audio
+into a source directly. So the trick is:
+
+1. Create an empty sink (a bucket) with `module-null-sink`.
+2. Play the processed voice **into the bucket** (`pw-play --target <sink>`).
+3. Expose the bucket as a microphone with `module-remap-source`, using the
+   bucket's monitor as the master. Apps then see a normal mic.
+
+Two setups are included:
+
+- **Robot Mic** — one bucket named `robot`. Anything played into it is heard
+  by the "Robot Mic" input device.
+- **All Mic** — a mixing bus named `mixbus`. The `robot` bucket *and* your
+  real microphone are looped into it with `module-loopback`, and the bus is
+  remapped to a source named `all_mic`. One mic that carries your real voice
+  and the robot voices mixed together (this is the one to pick in Sober).
+
+## Prerequisites
+
+A Linux system with:
+
+- PipeWire with the PulseAudio layer (`pipewire-pulse`) and WirePlumber
+- `fish` shell
+- `espeak-ng`
+- `sox`
+- `pactl` (from `pipewire-pulse` / `libpulse`)
+
+On Arch Linux:
+
+```
+sudo pacman -S fish espeak-ng sox pipewire pipewire-pulse wireplumber
+```
+
+## Install
+
+1. Put the scripts somewhere and make them executable:
+
+   ```
+   chmod +x modes.fish robot.fish rasp.fish
+   ```
+
+2. Install the custom Gabriel voice variant (needed by the horror modes;
+   `rasp.fish` falls back to espeak's built-in `croak` variant without it,
+   but the `gabriel` mode in `modes.fish` really wants it):
+
+   ```
+   sudo cp gabriel /usr/share/espeak-ng-data/voices/!v/gabriel
+   ```
+
+3. Create the virtual microphones — either by hand (below) or automatically
+   at every login with the systemd service (recommended).
+
+### The microphones by hand
+
+```
+pactl load-module module-null-sink sink_name=robot sink_properties=device.description=Robot_Mic
+pactl load-module module-remap-source master=robot.monitor source_name=robot_mic source_properties=device.description=Robot_Mic
+```
+
+For All Mic as well (replace the `alsa_input...` name with your own mic —
+find it with `pactl list short sources`):
+
+```
+pactl load-module module-null-sink sink_name=mixbus sink_properties=device.description=Mix_Bus
+pactl load-module module-loopback source=alsa_input.pci-0000_00_1b.0.analog-stereo sink=mixbus
+pactl load-module module-loopback source=robot.monitor sink=mixbus
+pactl load-module module-remap-source master=mixbus.monitor source_name=all_mic source_properties=device.description=All_Mic
+```
+
+Modules loaded this way vanish at logout.
+
+### The microphones automatically (systemd)
+
+```
+mkdir -p ~/.config/systemd/user
+cp robot-mic.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable robot-mic.service
+```
+
+Note: use `enable` **without** `--now` if you already loaded the modules by
+hand in the current session — starting the service immediately would try to
+create duplicates. It takes effect from the next login.
+
+## Usage
+
+### modes.fish — the rack
+
+```
+./modes.fish --list                       # show all modes
+./modes.fish demon "hello, mortal"        # one line into Robot Mic + All Mic
+./modes.fish -s demon "hello, mortal"     # one line through the speakers
+./modes.fish -t mixbus demon "hello"      # one line into All Mic ONLY
+./modes.fish gabriel                      # interactive: type lines, Ctrl+C quits
+```
+
+Routing flags:
+
+- *(default)* target sink `robot` → **both** Robot Mic and All Mic hear it
+- `-t mixbus` → **only** All Mic hears it (the mixbus doesn't feed Robot Mic)
+- `-t <any sink>` → aim at any sink; list them with `pactl list short sinks`
+- `-s` → speakers instead of a microphone (for auditioning modes)
+
+The 21 modes:
+
+| Mode | Character |
+|---|---|
+| `gabriel` | Mandela Catalogue analog horror: flat, deep, whispery, old TV + tape hiss |
+| `robot` | Plain espeak robot, untouched |
+| `demon` | Deep monster: croak variant slammed down, distortion, huge room |
+| `ghost` | Breathy whisper with long trailing echoes |
+| `radio` | Walkie-talkie: narrow band, grit, static bed |
+| `dalek` | Harsh metallic monotone |
+| `chipmunk` | High and fast |
+| `cave` | PA announcer in a huge empty hall |
+| `vhs` | Worn tape: wobble, squeezed band, loud hiss |
+| `possessed` | Gabriel, with the whole line played backwards |
+| `trailer` | Movie-trailer narrator: "in a world..." |
+| `villain` | Smooth evil genius — menace without distortion |
+| `zombie` | Croak at rock bottom, barely holding words together |
+| `glitch` | Corrupted robot: choppy modulation and grit |
+| `underwater` | Muffled wobble, like shouting through water |
+| `megaphone` | Bullhorn: harsh, narrow, loud |
+| `oldphone` | 1930s telephone: thin and crackly |
+| `storm` | Weather-radio drone with a static bed |
+| `angel` | High, soft, endless shimmering reverb |
+| `narrator` | Calm audiobook voice |
+| `squeak` | Chipmunk's even more extreme sibling |
+
+### robot.fish — the simple robot
+
+```
+./robot.fish "testing one two three"      # one line into Robot Mic
+./robot.fish                              # interactive
+```
+
+### rasp.fish — Gabriel through the speakers
+
+```
+./rasp.fish "i will fool the shepherds"          # speak out loud
+./rasp.fish -f out.wav "i will fool the shepherds"  # save to a file
+./rasp.fish                                      # interactive
+```
+
+## Troubleshooting
+
+- **`sox FAIL ... 'vibrato' is not a number`** — some SoX builds ship without
+  the `vibrato` effect. These scripts use `tremolo` instead; if you add your
+  own effects, avoid `vibrato`.
+- **A mode errors about the voice** — the `gabriel` variant isn't installed
+  (see Install, step 2). Note that `espeak-ng --voices=variant` may not list
+  it even when it works; check for the file itself:
+  `/usr/share/espeak-ng-data/voices/!v/gabriel`.
+- **The mics are gone after a reboot** — modules loaded by hand don't
+  survive logout. Install the systemd service.
+- **`pw-play` not found** — the scripts fall back to `paplay` automatically.
+- **Echo in games** — your real mic is looped into All Mic, so it can hear
+  your speakers. Headphones fix it.
+
+## License
+
+MIT — see `LICENSE`. Do whatever you want with it; just keep the copyright
+notice.
