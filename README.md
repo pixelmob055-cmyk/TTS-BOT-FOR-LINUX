@@ -84,24 +84,61 @@ sudo pacman -S fish espeak-ng sox pipewire pipewire-pulse wireplumber
 3. Create the virtual microphones — either by hand (below) or automatically
    at every login with the systemd service (recommended).
 
-### The microphones by hand
+### Example: create the sinks and mics by hand
+
+Run these in order, in a terminal. Every command prints a number (a module
+id) when it works — that's how you know it loaded.
+
+**Step 1 — the robot sink and Robot Mic:**
 
 ```
+# an empty sink (think: a bucket) called "robot" — the voices play into this
 pactl load-module module-null-sink sink_name=robot sink_properties=device.description=Robot_Mic
+
+# turn the bucket into a microphone that other apps can select
 pactl load-module module-remap-source master=robot.monitor source_name=robot_mic source_properties=device.description=Robot_Mic
 ```
 
-For All Mic as well (replace the `alsa_input...` name with your own mic —
-find it with `pactl list short sources`):
+**Step 2 — find your real microphone's name** (needed for the mixer in
+step 3):
 
 ```
+pactl list short sources
+```
+
+Look for the line starting with `alsa_input` — that's your mic. On the
+author's laptop it is `alsa_input.pci-0000_00_1b.0.analog-stereo`; yours may
+be different. Use **your** name in step 3.
+
+**Step 3 — the mixing bus and All Mic** (your real voice + the robot in one
+single mic):
+
+```
+# the mixing bus: another empty sink
 pactl load-module module-null-sink sink_name=mixbus sink_properties=device.description=Mix_Bus
+
+# pour your real mic into the bus (use YOUR alsa_input name from step 2)
 pactl load-module module-loopback source=alsa_input.pci-0000_00_1b.0.analog-stereo sink=mixbus
+
+# pour the robot into the bus too
 pactl load-module module-loopback source=robot.monitor sink=mixbus
+
+# cap the bus off as one single microphone
 pactl load-module module-remap-source master=mixbus.monitor source_name=all_mic source_properties=device.description=All_Mic
 ```
 
-Modules loaded this way vanish at logout.
+**Step 4 — check it worked:**
+
+```
+pactl list short sources
+```
+
+You should now see `robot_mic` and `all_mic` in the list. In Discord or your
+game, pick **All Mic** (both voices) or **Robot Mic** (robot only) as the
+input device.
+
+Modules loaded this way vanish at logout — the systemd service below makes
+them permanent.
 
 ### The microphones automatically (systemd)
 
