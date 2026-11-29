@@ -18,6 +18,14 @@ code, nothing hidden.
 | `gabriel` | A custom espeak-ng voice variant used by the horror modes |
 | `robot-mic.service` | A systemd user service that rebuilds the virtual mics at every login |
 
+> **⚠️ Warning — old files:** `rasp.fish`, `robot.fish`, `gabriel`, and
+> `robot-mic.service` are the **original first versions** of this project,
+> from before the modes rack existed. They are kept here for reference (and
+> because the rack still uses two of them: `gabriel` is the voice variant
+> the horror modes need, and `robot-mic.service` makes the virtual mics
+> permanent). The two original scripts are superseded — `modes.fish` is the
+> current version, and its `gabriel` and `robot` modes replace them.
+
 ## How it works
 
 ```

@@ -1,0 +1,12 @@
+name gabriel
+language en-US
+gender male
+
+pitch 44 70
+roughness 4
+voicing 102
+breath 14 24 24 70 70 180
+formant 1 78 100 90
+formant 2 84 100 90
+formant 3 90 100 90
+echo 120 30
