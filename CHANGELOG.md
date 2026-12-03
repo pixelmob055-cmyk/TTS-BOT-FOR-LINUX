@@ -8,6 +8,9 @@ What changed, release by release. Dates are America/Chicago.
   (delivered by pixel mob, audited and test-rendered by Wren before
   landing). Proof the modular design works: a mode written by someone
   who never touched the engine dropped in and just worked. 27 modes.
+  Same night: retuned (v2) against pixel mob's reference clip — slower
+  smear, brighter top end, longer echo fragments. Original chain kept
+  in git history.
 
 ## 2026-12-02 — The modular rebuild
 

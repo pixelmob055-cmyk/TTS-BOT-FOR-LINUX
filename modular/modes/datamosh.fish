@@ -11,11 +11,16 @@
 # engine discovers it automatically; no edits to modes.fish are required.
 #
 # Audio datamosh-inspired character:
-#   - aggressive amplitude modulation for choppy, gated speech
+#   - gentle, slow amplitude modulation — smear, not chop
 #   - downsample / upsample for rough digital aliasing
 #   - overdrive for crunchy edges
-#   - short multi-tap echoes for repeated fragments
-#   - band limiting to keep the voice intelligible
+#   - long multi-tap echoes so fragments repeat and melt forward
+#   - a treble lift for the harsh digital top end
+#
+# v2 retune by Wren (2026-12-02), measured against pixel mob's
+# reference clip ("I HATE THIS PHONE [Datamosh]"): slower gate,
+# brighter top, longer smear. ChatGPT's original chain is in git
+# history.
 #
 # Note: this is an audio interpretation of datamoshing, not literal video
 # codec motion-vector corruption.
@@ -28,4 +33,4 @@ set ea 168
 
 # SoX effects run left to right. The two rate stages intentionally reduce
 # fidelity before restoring the output rate. gain -n -2 helps avoid clipping.
-set fx tremolo 13 78 rate -q 8000 overdrive 24 60 highpass 170 lowpass 3900 echo 0.8 0.72 38 0.42 92 0.25 tremolo 7 38 rate -q 22050 gain -n -2
+set fx tremolo 6 45 rate -q 11025 overdrive 22 55 highpass 170 lowpass 5000 echo 0.8 0.75 120 0.45 260 0.28 tremolo 5 25 rate -q 22050 treble 5 5500 gain -n -2
