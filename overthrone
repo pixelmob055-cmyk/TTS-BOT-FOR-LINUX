@@ -1,0 +1,11 @@
+name overthrone
+language en-US
+gender male
+
+pitch 70 100
+roughness 3
+voicing 118
+breath 6 10 10 30 30 80
+formant 1 78 100 90
+formant 2 84 100 90
+formant 3 90 100 90

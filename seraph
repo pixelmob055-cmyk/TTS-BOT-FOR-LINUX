@@ -1,0 +1,11 @@
+name seraph
+language en-US
+gender male
+
+pitch 78 112
+roughness 0
+voicing 112
+breath 10 18 18 50 50 140
+formant 1 88 100 90
+formant 2 92 100 90
+formant 3 96 100 90

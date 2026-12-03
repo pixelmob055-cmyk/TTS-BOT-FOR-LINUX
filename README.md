@@ -12,19 +12,12 @@ code, nothing hidden.
 
 | File | What it is |
 |---|---|
-| `modes.fish` | The main rack: 21 voice modes, aimable at any mic/sink |
-| `robot.fish` | The plain robot voice into the virtual mic (the original, simple version) |
-| `rasp.fish` | The "Gabriel" analog-horror voice, played through speakers or saved to a file |
+| `modes.fish` | The engine: a slim core that discovers modes, renders them, and aims them at any mic/sink |
+| `modes/` | The modes themselves — one small settings file per voice (26 built in, plus a `_template.fish` for making your own) |
 | `gabriel` | A custom espeak-ng voice variant used by the horror modes |
+| `seraph` | The de-rasped Gabriel variant used by the `seraph` mode |
+| `overthrone` | The Overthrone Gabriel variant used by the `overthrone` mode |
 | `robot-mic.service` | A systemd user service that rebuilds the virtual mics at every login |
-
-> **⚠️ Warning — old files:** `rasp.fish`, `robot.fish`, `gabriel`, and
-> `robot-mic.service` are the **original first versions** of this project,
-> from before the modes rack existed. They are kept here for reference (and
-> because the rack still uses two of them: `gabriel` is the voice variant
-> the horror modes need, and `robot-mic.service` makes the virtual mics
-> permanent). The two original scripts are superseded — `modes.fish` is the
-> current version, and its `gabriel` and `robot` modes replace them.
 
 ## How it works
 
@@ -67,19 +60,26 @@ sudo pacman -S fish espeak-ng sox pipewire pipewire-pulse wireplumber
 
 ## Install
 
-1. Put the scripts somewhere and make them executable:
+1. Clone this repo, step into the `modular/` folder, and make the engine
+   executable:
 
    ```
-   chmod +x modes.fish robot.fish rasp.fish
+   cd modular
+   chmod +x modes.fish
    ```
 
-2. Install the custom Gabriel voice variant (needed by the horror modes;
-   `rasp.fish` falls back to espeak's built-in `croak` variant without it,
-   but the `gabriel` mode in `modes.fish` really wants it):
+2. Install the custom voice variants (needed by the horror modes — the
+   `gabriel` mode really wants its variant):
 
    ```
-   sudo cp gabriel /usr/share/espeak-ng-data/voices/!v/gabriel
+   sudo cp ../gabriel /usr/share/espeak-ng-data/voices/!v/gabriel
+   sudo cp ../seraph /usr/share/espeak-ng-data/voices/!v/seraph
+   sudo cp ../overthrone /usr/share/espeak-ng-data/voices/!v/overthrone
    ```
+
+   (The `../` is because the variant files live at the repo root, one
+   folder up from `modular/`. `seraph` is the de-rasped Gabriel variant
+   used by the `seraph` mode — same voice with the roughness taken out.)
 
 3. Create the virtual microphones — either by hand (below) or automatically
    at every login with the systemd service (recommended).
@@ -144,7 +144,7 @@ them permanent.
 
 ```
 mkdir -p ~/.config/systemd/user
-cp robot-mic.service ~/.config/systemd/user/
+cp ../robot-mic.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable robot-mic.service
 ```
@@ -156,6 +156,9 @@ create duplicates. It takes effect from the next login.
 ## Usage
 
 ### modes.fish — the rack
+
+Run these from the `modular/` folder (that's where the engine and its
+`modes/` folder live):
 
 ```
 ./modes.fish --list                       # show all modes
@@ -172,7 +175,19 @@ Routing flags:
 - `-t <any sink>` → aim at any sink; list them with `pactl list short sinks`
 - `-s` → speakers instead of a microphone (for auditioning modes)
 
-The 21 modes:
+Voice overrides — set fresh every run, win over the mode's defaults:
+
+```
+./modes.fish -p 20 -w 90 demon "hello, mortal"   # lower, slower demon
+./modes.fish -v "en-US+whisper" narrator "a secret"  # narrator as a whisper
+```
+
+- `-v <voice>` — espeak voice/variant, e.g. `en-US+f3`, `en-US+croak`
+- `-p <0-99>` — pitch · `-w <wpm>` — speed (use `-w`, `-s` means speakers)
+- `-g <n>` — word gap · `-a <0-200>` — volume
+- In `rando`, an override pins that knob instead of randomizing it (e.g. `-v` pins rando to one voice).
+
+The 26 modes (each one is a file in `modes/`):
 
 | Mode | Character |
 |---|---|
@@ -197,21 +212,34 @@ The 21 modes:
 | `angel` | High, soft, endless shimmering reverb |
 | `narrator` | Calm audiobook voice |
 | `squeak` | Chipmunk's even more extreme sibling |
+| `rando` | Robot gone feral: word 1 normal, then random speed, pitch, voice and volume every word |
+| `entity` | Analog horror entity: a self-aware whisper coming through an old radio |
+| `birthday` | Bright, bouncy party voice — high and fast with a little wobble, like singing through balloons |
+| `seraph` | The Gabriel remix: same false angel, softer — own de-rasped variant (no smoker sound), tuned to the SAPI "Mike" reference, then re-banded to an audible radio sound |
+| `overthrone` | The real Gabriel from the "wake up, Joseph" scene: own variant, ~110 Hz and flat, strong clear core, a breath of grit, slow and heavy, old-TV band and tape hiss |
 
-### robot.fish — the simple robot
+#### Make your own mode
+
+The rack is **modular**: a mode is nothing but a small settings file, and
+`modes.fish` discovers them on its own. There is no list to edit — `--list`
+shows whatever files exist.
 
 ```
-./robot.fish "testing one two three"      # one line into Robot Mic
-./robot.fish                              # interactive
+cp modes/_template.fish modes/mymode.fish   # the template explains every knob
+$EDITOR modes/mymode.fish                    # set a voice, pitch, speed, effects
+./modes.fish mymode "it lives"               # it just works
 ```
 
-### rasp.fish — Gabriel through the speakers
+A mode file sets any of: `voice`, `ep` (pitch), `es` (speed), `eg` (word
+gap), `ea` (volume), `fx` (a sox effect chain), `hiss` (tape-hiss bed),
+`backwards` and `rando`. Leave a knob out and the engine default applies.
+The built-in modes in `modes/` are the best examples — steal their effect
+chains and remix them.
 
-```
-./rasp.fish "i will fool the shepherds"          # speak out loud
-./rasp.fish -f out.wav "i will fool the shepherds"  # save to a file
-./rasp.fish                                      # interactive
-```
+Your own modes can also live in `~/.config/tts-bot/modes/`: they're found
+first, they survive a fresh clone, and one with a built-in's name replaces
+the built-in. Made a mode you like? Send it as a pull request — a mode is
+one small file, so sharing one is easy.
 
 ## Troubleshooting
 
