@@ -2,6 +2,12 @@
 
 What changed, release by release. Dates are America/Chicago.
 
+## 2026-12-02 — nokia
+
+- New mode `nokia` (Wren, at pixel mob's request): the old Nokia-era
+  phone recording sound — AMR codec band at 8 kHz, tiny-speaker honk
+  at 1200 Hz, codec warble. 28 modes.
+
 ## 2026-12-02 — datamosh, the first guest mode
 
 - New mode `datamosh`, contributed by ChatGPT after reading this repo

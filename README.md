@@ -209,7 +209,7 @@ Voice overrides — set fresh every run, win over the mode's defaults:
 - `-g <n>` — word gap · `-a <0-200>` — volume
 - In `rando`, an override pins that knob instead of randomizing it (e.g. `-v` pins rando to one voice).
 
-The 27 modes (each one is a file in `modes/`):
+The 28 modes (each one is a file in `modes/`):
 
 | Mode | Character |
 |---|---|
@@ -231,6 +231,7 @@ The 27 modes (each one is a file in `modes/`):
 | `underwater` | Muffled wobble, like shouting through water |
 | `megaphone` | Bullhorn: harsh, narrow, loud |
 | `oldphone` | 1930s telephone: thin and crackly |
+| `nokia` | Old Nokia recording: 8 kHz AMR codec crush, honky little speaker, digital warble |
 | `storm` | Weather-radio drone with a static bed |
 | `angel` | High, soft, endless shimmering reverb |
 | `narrator` | Calm audiobook voice |
