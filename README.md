@@ -209,7 +209,7 @@ Voice overrides — set fresh every run, win over the mode's defaults:
 - `-g <n>` — word gap · `-a <0-200>` — volume
 - In `rando`, an override pins that knob instead of randomizing it (e.g. `-v` pins rando to one voice).
 
-The 26 modes (each one is a file in `modes/`):
+The 27 modes (each one is a file in `modes/`):
 
 | Mode | Character |
 |---|---|
@@ -227,6 +227,7 @@ The 26 modes (each one is a file in `modes/`):
 | `villain` | Smooth evil genius — menace without distortion |
 | `zombie` | Croak at rock bottom, barely holding words together |
 | `glitch` | Corrupted robot: choppy modulation and grit |
+| `datamosh` | Guest mode by ChatGPT: crushed sample rate, double chop, repeating fragments — a transmission falling apart |
 | `underwater` | Muffled wobble, like shouting through water |
 | `megaphone` | Bullhorn: harsh, narrow, loud |
 | `oldphone` | 1930s telephone: thin and crackly |

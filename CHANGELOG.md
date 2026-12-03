@@ -2,6 +2,13 @@
 
 What changed, release by release. Dates are America/Chicago.
 
+## 2026-12-02 — datamosh, the first guest mode
+
+- New mode `datamosh`, contributed by ChatGPT after reading this repo
+  (delivered by pixel mob, audited and test-rendered by Wren before
+  landing). Proof the modular design works: a mode written by someone
+  who never touched the engine dropped in and just worked. 27 modes.
+
 ## 2026-12-02 — The modular rebuild
 
 - `modes.fish` is now a slim engine with **no modes baked in**. Every
