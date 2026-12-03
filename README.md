@@ -1,5 +1,7 @@
 # Voice Changer Rack
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A typed-text voice changer for Linux. Type a line, pick a voice, and it speaks
 into a **virtual microphone** that Discord, Roblox (Sober), and other apps can
 select as their input — or through your speakers, if you prefer.
@@ -7,6 +9,26 @@ select as their input — or through your speakers, if you prefer.
 Built with `espeak-ng` (the voice), `sox` (the effects), and PipeWire (the
 virtual microphones). Everything is plain fish shell scripts — no compiled
 code, nothing hidden.
+
+**Contents:** [Quick start](#quick-start) · [The pieces](#the-pieces) ·
+[How it works](#how-it-works) · [Install](#install) · [Usage](#usage) ·
+[Make your own mode](#make-your-own-mode) · [Troubleshooting](#troubleshooting) ·
+[Contributing](#contributing) · [License](#license)
+
+## Quick start
+
+```
+git clone https://github.com/pixelmob055-cmyk/TTS-BOT-FOR-LINUX.git
+cd TTS-BOT-FOR-LINUX/modular
+chmod +x modes.fish
+./modes.fish --list                  # see the modes you have
+./modes.fish -s demon "hello, mortal"   # hear one through your speakers
+```
+
+For the voices to reach Discord or a game you also need the virtual
+microphones and the custom voice variants — that's the full
+[Install](#install) below. The speaker test above works without them
+(except the horror modes, which want their variants).
 
 ## The pieces
 
@@ -241,6 +263,9 @@ first, they survive a fresh clone, and one with a built-in's name replaces
 the built-in. Made a mode you like? Send it as a pull request — a mode is
 one small file, so sharing one is easy.
 
+**Writing a mode of your own?** The full author's guide — every knob, an
+effects cookbook, and how to test — lives in [modular/MODES.md](modular/MODES.md).
+
 ## Troubleshooting
 
 - **`sox FAIL ... 'vibrato' is not a number`** — some SoX builds ship without
@@ -259,6 +284,12 @@ one small file, so sharing one is easy.
 ## Thanks
 
 Trying this project out? There's a note for you: [THANKS.md](THANKS.md).
+
+## Contributing
+
+Modes, bug reports, and audits are all welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md). What changed, release by release:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
